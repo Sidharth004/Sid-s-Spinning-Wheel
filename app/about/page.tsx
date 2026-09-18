@@ -22,7 +22,6 @@ export default function AboutPage() {
             />
           </div>
           <h1 className="text-4xl font-bold mb-1">Hey, I'm Sidharth!</h1>
-          <p className="text-gray-400 text-lg">Growth Marketing Lead · Web3 Builder · Crypto Polymath</p>
         </div>
 
         <div className="space-y-5 text-gray-300 leading-relaxed text-[1.05rem]">
