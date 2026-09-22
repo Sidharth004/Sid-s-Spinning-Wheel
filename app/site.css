@@ -179,6 +179,82 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 .seeall .arrow { display: inline-block; transition: transform 0.15s ease; }
 .seeall:hover .arrow { transform: translateX(3px); }
 
+/* ---------- Tabs ----------
+   One section header row; panels swap below it. The active tab's underline
+   replaces the hairline under the tab row. */
+
+.tabs { margin-top: 5.5rem; }
+
+.tablist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.tab {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--muted);
+  cursor: pointer;
+  position: relative;
+  transition: color 0.15s ease;
+}
+
+.tab:hover { color: var(--ink-soft); }
+.tab[aria-selected='true'] { color: var(--ink); }
+
+.tab[aria-selected='true']::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-0.9rem - 1px);
+  height: 1px;
+  background: var(--ink);
+}
+
+.tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
+
+.tab-count {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-left: 0.35rem;
+  vertical-align: 1px;
+}
+
+.tabpanel { padding-top: 0.25rem; }
+.tabpanel[hidden] { display: none !important; }
+.tabpanel--cards { padding-top: 2.5rem; }
+
+/* The tab row already draws a rule, so the first group inside a panel
+   should not draw a second one right under it. */
+.tabpanel .entries > .entry-group:first-child { border-top: none; }
+
+.panel-foot { padding-top: 1.5rem; }
+
+.panel-foot a {
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.panel-foot a:hover { color: var(--ink); }
+.panel-foot .arrow { display: inline-block; transition: transform 0.15s ease; }
+.panel-foot a:hover .arrow { transform: translateX(3px); }
+
+@media (max-width: 40rem) {
+  .tablist { gap: 0.5rem 1.25rem; font-size: 0.95rem; }
+}
+
 /* ---------- Entry lists ----------
    A label gutter on the left, rows on the right. The group's top rule
    spans the full width; rules between rows are inset to the row column. */
