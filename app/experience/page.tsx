@@ -1,94 +1,79 @@
 import Link from 'next/link'
-import { experiences } from '@/data/portfolio'
-import type { Achievement } from '@/data/portfolio'
+import { experiences, type Achievement } from '@/data/portfolio'
 import { seoMeta } from '@/data/seo'
+import { Shell } from '@/components/site/Shell'
 
 export const metadata = seoMeta.experience
 
-function RenderAchievement({ achievement }: { achievement: Achievement }) {
-  if (!achievement.links) return <span>{achievement.text}</span>
+/* Achievements store their links as {text, url} pairs pointing at a phrase
+   inside the sentence — splice them back into the sentence as real anchors. */
+function renderAchievement(achievement: Achievement, key: string) {
+  const links = achievement.links ?? []
+  if (links.length === 0) return <li key={key}>{achievement.text}</li>
 
   const parts: React.ReactNode[] = []
-  let remaining = achievement.text
-  let keyIdx = 0
+  let rest = achievement.text
+  let i = 0
 
-  for (const link of achievement.links) {
-    const idx = remaining.indexOf(link.text)
-    if (idx === -1) continue
-    if (idx > 0) parts.push(remaining.slice(0, idx))
+  for (const link of links) {
+    const at = rest.indexOf(link.text)
+    if (at === -1) continue
+    if (at > 0) parts.push(rest.slice(0, at))
     parts.push(
-      <a
-        key={keyIdx++}
-        href={link.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-blue-400 hover:text-blue-300 underline"
-      >
+      <a key={`${key}-${i++}`} className="inline-link" href={link.url} target="_blank" rel="noopener noreferrer">
         {link.text}
       </a>
     )
-    remaining = remaining.slice(idx + link.text.length)
+    rest = rest.slice(at + link.text.length)
   }
-  parts.push(remaining)
+  if (rest) parts.push(rest)
 
-  return <>{parts}</>
+  return <li key={key}>{parts}</li>
 }
 
 export default function ExperiencePage() {
   return (
-    <main className="min-h-screen bg-[#121210] text-white px-6 py-12">
-      <div className="max-w-3xl mx-auto">
-        <Link href="/" className="text-gray-400 hover:text-white text-sm mb-10 inline-block transition-colors">
-          ← Back to Universe
-        </Link>
+    <Shell active="experience">
+      <Link href="/" className="backlink">
+        <span className="arrow">←</span> index
+      </Link>
 
-        <h1 className="text-4xl font-bold mb-2">Experience</h1>
-        <p className="text-gray-400 mb-12">What I've built and who I've built it with.</p>
-
-        <div className="space-y-10">
-          {experiences.map((exp, index) => (
-            <div key={index} className="border-b border-gray-800 pb-10 last:border-0">
-              <div className="flex justify-between items-start mb-1">
-                <h2 className="text-xl font-bold text-white">
-                  {exp.companyUrl ? (
-                    <a
-                      href={exp.companyUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-blue-400 transition-colors"
-                    >
-                      {exp.company}
-                    </a>
-                  ) : (
-                    exp.company
-                  )}
-                </h2>
-                <span className="text-sm text-gray-500 shrink-0 ml-4">{exp.duration}</span>
-              </div>
-
-              <div className="flex justify-between items-start mb-5">
-                <h3 className="text-base font-semibold text-gray-400 italic">{exp.role}</h3>
-                <span className="text-sm text-gray-500 shrink-0 ml-4">{exp.location}</span>
-              </div>
-
-              <ul className="space-y-2 pl-4 border-l border-gray-800">
-                {exp.achievements.map((achievement, i) => (
-                  <li key={i} className="text-gray-300 leading-relaxed">
-                    <RenderAchievement achievement={achievement} />
-                  </li>
-                ))}
-              </ul>
-
-              {exp.tech && (
-                <div className="mt-5 text-sm text-gray-500">
-                  <span className="font-semibold text-gray-400">Stack: </span>
-                  {exp.tech}
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
+      <div className="pagehead">
+        <h1>Experience</h1>
+        <p className="dek">
+          Six years of moving between writing, product, and growth — mostly in crypto, mostly remote.
+        </p>
       </div>
-    </main>
+
+      {experiences.map((job) => (
+        <article className="job" key={`${job.company}-${job.duration}`}>
+          <div className="job-head">
+            <div>
+              <h2 className="job-co">
+                {job.companyUrl ? (
+                  <a href={job.companyUrl} target="_blank" rel="noopener noreferrer">
+                    {job.company}
+                  </a>
+                ) : (
+                  job.company
+                )}
+              </h2>
+              <p className="job-role">
+                {job.role} · {job.location}
+              </p>
+            </div>
+            <span className="job-when">{job.duration}</span>
+          </div>
+
+          <ul className="bullets">
+            {job.achievements.map((achievement, i) =>
+              renderAchievement(achievement, `${job.company}-${i}`)
+            )}
+          </ul>
+
+          {job.tech && <p className="job-tech">{job.tech}</p>}
+        </article>
+      ))}
+    </Shell>
   )
 }

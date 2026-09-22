@@ -6,9 +6,13 @@
 
 html,body {
   font-family: 'Inter', sans-serif;
-  color: #818589;
   margin: 0;
   padding: 0;
+}
+
+/* Only the 3D scene locks scrolling. Every other page scrolls normally. */
+html.universe-lock,
+body.universe-lock {
   height: 100%;
   overflow: hidden;
 }

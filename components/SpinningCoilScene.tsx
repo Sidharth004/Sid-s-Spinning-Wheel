@@ -54,6 +54,10 @@ export default function SpinningCoilScene() {
     return () => window.removeEventListener('resize', setVH);
   }, []);
 
+  // The scene lives at /universe; closing a modal returns the URL there,
+  // while an open modal still deep-links to its own crawlable page.
+  const SCENE_PATH = '/universe';
+
   const handleDotClick = (index: number) => {
     const key = dotKeys[index];
     setSelectedDot(key);
@@ -63,7 +67,7 @@ export default function SpinningCoilScene() {
 
   const handleDotClose = () => {
     setSelectedDot(null);
-    window.history.pushState(null, '', '/');
+    window.history.pushState(null, '', SCENE_PATH);
   };
 
   const handleAboutOpen = () => {
@@ -73,7 +77,7 @@ export default function SpinningCoilScene() {
 
   const handleAboutClose = () => {
     setShowAboutMe(false);
-    window.history.pushState(null, '', '/');
+    window.history.pushState(null, '', SCENE_PATH);
   };
 
   const cameraPosition: [number, number, number] = isMobile ? [0, 10, 15] : [0, 8, 12];
