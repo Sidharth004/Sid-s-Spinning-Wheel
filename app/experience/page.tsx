@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { experiences, type Achievement } from '@/data/portfolio'
 import { seoMeta } from '@/data/seo'
 import { Shell } from '@/components/site/Shell'
+import { yearRange } from '@/components/site/format'
 
 export const metadata = seoMeta.experience
 
@@ -41,37 +42,35 @@ export default function ExperiencePage() {
       <div className="pagehead">
         <h1>Experience</h1>
         <p className="dek">
-          Six years of moving between writing, product, and growth — mostly in crypto, mostly remote.
+          Moving between writing, product, and growth — mostly in crypto, mostly remote.
         </p>
       </div>
 
       {experiences.map((job) => (
         <article className="job" key={`${job.company}-${job.duration}`}>
-          <div className="job-head">
-            <div>
-              <h2 className="job-co">
-                {job.companyUrl ? (
-                  <a href={job.companyUrl} target="_blank" rel="noopener noreferrer">
-                    {job.company}
-                  </a>
-                ) : (
-                  job.company
-                )}
-              </h2>
-              <p className="job-role">
-                {job.role} · {job.location}
-              </p>
-            </div>
-            <span className="job-when">{job.duration}</span>
+          <div className="job-when">{yearRange(job.duration)}</div>
+          <div>
+            <h2 className="job-co">
+              {job.companyUrl ? (
+                <a href={job.companyUrl} target="_blank" rel="noopener noreferrer">
+                  {job.company}
+                </a>
+              ) : (
+                job.company
+              )}
+            </h2>
+            <p className="job-role">
+              {job.role} · {job.location} · {job.duration}
+            </p>
+
+            <ul className="bullets">
+              {job.achievements.map((achievement, i) =>
+                renderAchievement(achievement, `${job.company}-${i}`)
+              )}
+            </ul>
+
+            {job.tech && <p className="job-tech">{job.tech}</p>}
           </div>
-
-          <ul className="bullets">
-            {job.achievements.map((achievement, i) =>
-              renderAchievement(achievement, `${job.company}-${i}`)
-            )}
-          </ul>
-
-          {job.tech && <p className="job-tech">{job.tech}</p>}
         </article>
       ))}
     </Shell>

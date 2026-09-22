@@ -22,42 +22,50 @@ export default function WritingPage() {
         </p>
       </div>
 
-      <section className="sec" style={{ marginTop: 0 }}>
-        <div className="sec-head">
-          <h2>Work</h2>
-        </div>
+      <div className="entries">
         {years.map((group) => (
-          <div key={group.year}>
-            <p className="year-head">{group.year}</p>
-            <div className="wlist">
+          <div className="entry-group" key={group.year}>
+            <div className="entry-label">{group.year}</div>
+            <div className="entry-rows">
               {group.blogs.map((blog) => (
                 <a
-                  className="witem"
+                  className="entry"
                   key={blog.url}
                   href={blog.url}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span className="wtitle">{blog.title}</span>
-                  <span className="wlabel">{blog.label}</span>
+                  <span className="entry-title">{blog.title}</span>
+                  <span className="entry-meta">{blog.label}</span>
                 </a>
               ))}
             </div>
           </div>
         ))}
-      </section>
+      </div>
 
       <section className="sec">
         <div className="sec-head">
           <h2>Personal</h2>
         </div>
-        <div className="wlist">
-          {writing.personal.map((blog) => (
-            <a className="witem" key={blog.url} href={blog.url} target="_blank" rel="noopener noreferrer">
-              <span className="wtitle">{blog.title}</span>
-              <span className="wlabel">{blog.label}</span>
-            </a>
-          ))}
+        <div className="entries">
+          <div className="entry-group">
+            <div className="entry-label" />
+            <div className="entry-rows">
+              {writing.personal.map((blog) => (
+                <a
+                  className="entry"
+                  key={blog.url}
+                  href={blog.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span className="entry-title">{blog.title}</span>
+                  <span className="entry-meta">{blog.label}</span>
+                </a>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
     </Shell>

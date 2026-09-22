@@ -7,6 +7,11 @@ export const metadata = seoMeta.contact
 
 const GITHUB_URL = 'https://github.com/Sidharth004'
 
+const channels = [
+  ...Object.entries(contact).map(([key, info]) => ({ key, value: info.value, url: info.url })),
+  { key: 'GitHub', value: 'Sidharth004', url: GITHUB_URL },
+]
+
 export default function ContactPage() {
   return (
     <Shell active="contact">
@@ -21,23 +26,22 @@ export default function ContactPage() {
         </p>
       </div>
 
-      <div className="links">
-        {Object.entries(contact).map(([key, info]) => (
-          <a
-            className="link-row"
-            key={key}
-            href={info.url}
-            target={info.url.startsWith('mailto:') ? undefined : '_blank'}
-            rel="noopener noreferrer"
-          >
-            <span className="link-key">{key}</span>
-            <span className="link-val">{info.value}</span>
-          </a>
+      <div className="entries">
+        {channels.map((channel) => (
+          <div className="entry-group" key={channel.key}>
+            <div className="entry-label">{channel.key}</div>
+            <div className="entry-rows">
+              <a
+                className="entry"
+                href={channel.url}
+                target={channel.url.startsWith('mailto:') ? undefined : '_blank'}
+                rel="noopener noreferrer"
+              >
+                <span className="entry-title">{channel.value}</span>
+              </a>
+            </div>
+          </div>
         ))}
-        <a className="link-row" href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-          <span className="link-key">GitHub</span>
-          <span className="link-val">Sidharth004</span>
-        </a>
       </div>
     </Shell>
   )
