@@ -5,6 +5,37 @@
 
 // ---------- Shared Types ----------
 
+export interface QuestTweet {
+  id: string
+  handle: string
+  url: string
+}
+
+export interface QuestSponsor {
+  name: string
+  logo?: string | null
+  url?: string
+}
+
+/* The long-form write-up behind a side quest. Only quests that have one of
+   these can expand in the modal; everything else renders as before. */
+export interface QuestDetail {
+  kicker: string
+  date: string
+  /* One short line, used by the LATEST marker on the home page. \n breaks it
+     into separate blocks. */
+  hook: string
+  /* A substring of `hook` to lift to white. The site has two text colours --
+     white for headings, #D3D3D3 for body -- so this is emphasis using the
+     hierarchy that already exists rather than a third style. */
+  hookHighlight?: string
+  story: string[]
+  stats?: { value: string; label: string }[]
+  sponsors?: QuestSponsor[]
+  gallery?: { src: string; alt: string }[]
+  tweets?: QuestTweet[]
+}
+
 export interface SideQuest {
   id: string
   title: string
@@ -12,6 +43,12 @@ export interface SideQuest {
   image: string | null
   ctaText: string
   ctaLink: string
+  /* Optional, all of them. A quest without these behaves exactly as before. */
+  slug?: string
+  imageFit?: "cover" | "contain"
+  /* Flags the quest the home-page marker points at. */
+  latest?: boolean
+  detail?: QuestDetail
 }
 
 export interface GrowthJam {
@@ -168,16 +205,79 @@ export const sideQuests: SideQuest[] = [
     ctaText:"DM for access",
     ctaLink:"https://x.com/sidisgame/status/2088252357222252951?s=20",
   },
+  {
+    id: "8",
+    slug: "royal-guard-breakpoint-2026",
+    title: "Royal Guard of Breakpoint",
+    description:
+      "Solana Breakpoint came to London, so I turned up dressed as a British royal guard - and then sold the advertising space on the uniform. Projects bid for a spot, the winners got branded onto the outfit, and the whole thing walked the conference as a billboard.",
+    image: "/bp26_side_quest/2122964607195041887-1.jpg",
+    imageFit: "contain",
+    ctaText: "See it on X",
+    ctaLink: "https://x.com/sidisgame/status/2122964607195041887",
+    latest: true,
+    detail: {
+      kicker: "Solana Breakpoint 2026 - London",
+      date: "November 2026",
+      hook:
+        'Turned my British Royal Guard outfit into ad space at Solana Breakpoint 2026\n' +
+        'a "Purple Cow" stunt that put GMGN, Brave and more projects in front of the crowd.',
+      hookHighlight: "British Royal Guard",
+      story: [
+        "Breakpoint 2026 landed in London, which made the costume choose itself: a Guards tunic in full ceremonial red, gold buttons and epaulettes down the front, worn with a pair of visor shades no actual royal guard has ever been issued.",
+        "The actual side quest was the business model. Rather than wear my own branding, I auctioned the surface area. Projects bid for advertisement spots on the outfit, and the winning bids were branded onto the uniform before the conference floor opened.",
+        "Then I just walked it. A royal guard covered in sponsor logos is hard to walk past at a Solana conference, and the outfit picked up a steady run of attention and media coverage across the week - which is exactly what the projects who bid were buying.",
+      ],
+      // TODO(sid): real figures - spots sold, bids received, reach. The row
+      // hides itself while this array is empty.
+      stats: [],
+      // Read off the uniform in the photos. TODO(sid): add `url` and `logo`
+      // for each - the strip renders the name when there is no logo file.
+      sponsors: [
+        { name: "Brave" },
+        { name: "BAT" },
+        { name: "openapps.xyz" },
+        { name: "Solana" },
+        { name: "GMGN" },
+        { name: "AMUA" },
+        { name: "tokenised GBP" },
+        { name: "SP3ND" },
+      ],
+      gallery: [
+        {
+          src: "/bp26_side_quest/2122964607195041887-2.jpg",
+          alt: "The back of the tunic, embroidered with Brave, BAT and openapps.xyz",
+        },
+        {
+          src: "/bp26_side_quest/2122964607195041887-3.jpg",
+          alt: "With the tailor who stitched the sponsor logos onto the uniform",
+        },
+      ],
+      tweets: [
+        { id: "2122964607195041887", handle: "sidisgame", url: "https://x.com/sidisgame/status/2122964607195041887" },
+        { id: "2122954344530096271", handle: "solana", url: "https://x.com/solana/status/2122954344530096271" },
+        { id: "2123171882308718912", handle: "jasonrodrigues", url: "https://x.com/jasonrodrigues/status/2123171882308718912" },
+      ],
+    },
+  },
 ]
 
 export const growthJams: GrowthJam[] = [
   {
-    id: "1",
-    title: "Growth Tips for Superscaling Dynamic",
-    description: "Focused on strengthening 3 key pillars: 1) Narrative & Brand Positioning || 2) Distribution & Activation || 3) Education & Thought Leadership ",
-    image: "/dynamic_growthtips.jpg",
-    ctaText: "Complete Revelation",
-    ctaLink: "https://www.notion.so/Growth-Marketing-Tips-to-Super-Scale-Dynamic-1ce3f0bf4809806da9fcf4b35aa443b4?pvs=4",
+    id: "privy",
+    title: "Content & Growth Suggestions for Privy",
+    description: "A new core narrative for @privy_io's socials, content formats beyond partner reposts, and quick growth engineering tips for discovery and acquisition",
+    image: "/privy_growthtips.png",
+    ctaText: "Read the playbook",
+    ctaLink: "https://drive.google.com/file/d/1KhUIFqz0KuWkHAUDj5liy7gSsHnF0P2q/view?usp=sharing",
+  },
+  {
+    id:"5",
+    title:"5 Branding Suggestions for Jupiter",
+    description:"Brand growth ideas, jupipurr yearbook for breakpoint'26, institutional friendly content",
+    image:"/jupiter.png",
+    ctaText:"quick look",
+    ctaLink:"https://docs.google.com/document/d/1aTig4K_tyH8waW4n_J51NlLX-uhdWUe6B_Ny7g0qePo/edit?usp=sharing",
   },
   {
     id:"2",
@@ -186,6 +286,14 @@ export const growthJams: GrowthJam[] = [
     image:"/altitude.png",
     ctaText:"3 min read",
     ctaLink:"https://docs.google.com/document/d/1iTA4SI1J_jUVL79_5EYMbAz0pHG00YaIEXU_lbnTqz8/edit?usp=sharing",
+  },
+  {
+    id: "1",
+    title: "Growth Tips for Superscaling Dynamic",
+    description: "Focused on strengthening 3 key pillars: 1) Narrative & Brand Positioning || 2) Distribution & Activation || 3) Education & Thought Leadership ",
+    image: "/dynamic_growthtips.jpg",
+    ctaText: "Complete Revelation",
+    ctaLink: "https://www.notion.so/Growth-Marketing-Tips-to-Super-Scale-Dynamic-1ce3f0bf4809806da9fcf4b35aa443b4?pvs=4",
   },
   {
     id: "3",
@@ -202,14 +310,6 @@ export const growthJams: GrowthJam[] = [
     image:"/fluxrpc.png",
     ctaText:"max 4 min read",
     ctaLink:"https://docs.google.com/document/d/1uH6FlpPFnskVWjkeUFfFN573pz1BvWeKsj1aBbow5wk/edit?usp=sharing",
-  },
-  {
-    id:"5",
-    title:"5 Branding Suggestions for Jupiter",
-    description:"Brand growth ideas, jupipurr yearbook for breakpoint'26, institutional friendly content",
-    image:"/jupiter.png",
-    ctaText:"quick look",
-    ctaLink:"https://docs.google.com/document/d/1aTig4K_tyH8waW4n_J51NlLX-uhdWUe6B_Ny7g0qePo/edit?usp=sharing",
   },
   {
     id: "6",
@@ -411,7 +511,7 @@ export const dotInfo = {
   github: { title: "GitHub Activity", type: "github" as const, content: null },
   aboutMe: aboutMe,
   sideQuests: { title: "Side Quests", type: "sideQuests" as const, content: sideQuests },
-  growthJams: { title: "Growth Jams", type: "growthJams" as const, content: growthJams },
+  growthJams: { title: "Growth Playbooks", type: "growthJams" as const, content: growthJams },
   writing: { title: "Technical Writing", type: "writing" as const, content: writing },
   experience: { title: "Experience", type: "experience" as const, content: experiences },
   contact: { title: "Contact", type: "contact" as const, content: contact },

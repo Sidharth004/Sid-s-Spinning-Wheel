@@ -16,6 +16,9 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    return [{ source: '/growth-jams', destination: '/growth-playbooks', permanent: true }]
+  },
   experimental: {
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,

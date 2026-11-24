@@ -3,6 +3,7 @@ import dynamic from "next/dynamic"
 import { Suspense, useEffect, useState } from "react"
 import { Loader } from "@/components/Loader"
 import { CanvasErrorBoundary } from "@/components/ErrorBoundary"
+import { LatestDispatch } from "@/components/LatestDispatch"
 
 const SpinningCoilScene = dynamic(() => import("@/components/SpinningCoilScene"), { ssr: false })
 
@@ -54,6 +55,9 @@ export default function SyntheticV0PageForDeployment() {
       
       {/* Optional: Add a subtle gradient overlay at the bottom for better text readability on mobile */}
       <div className="md:hidden fixed bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-[#121210] via-[#121210]/80 to-transparent pointer-events-none z-[5]"></div>
+
+      {/* Whatever is flagged `latest` in the portfolio data, pinned over the scene */}
+      <LatestDispatch />
     </main>
   )
 }

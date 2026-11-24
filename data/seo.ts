@@ -55,9 +55,9 @@ export const seoMeta = {
   } satisfies Metadata,
 
   growthJams: {
-    title: "Growth Jams | Sidharth Kumthekar",
+    title: "Growth Playbooks | Sidharth Kumthekar",
     description: "Growth strategy decks and marketing playbooks by Sidharth Kumthekar for Web3 projects like Dynamic, Crossmint, Phantom, and Eclipse.",
-    alternates: { canonical: `${siteUrl}/growth-jams` },
+    alternates: { canonical: `${siteUrl}/growth-playbooks` },
   } satisfies Metadata,
 
   contact: {

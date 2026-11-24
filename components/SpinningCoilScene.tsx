@@ -12,12 +12,35 @@ const dotKeyToPath: Partial<Record<DotInfoKey, string>> = {
   experience: '/experience',
   sideQuests: '/side-quests',
   contact: '/contact',
-  growthJams: '/growth-jams',
+  growthJams: '/growth-playbooks',
 }
 
 const pathToDotKey: Record<string, DotInfoKey> = Object.fromEntries(
   Object.entries(dotKeyToPath).map(([k, v]) => [v, k as DotInfoKey])
 )
+
+/* Give the open modal its own address WITHOUT navigating to it.
+
+   Next.js patches `window.history.pushState` so that an external URL change is
+   fed back into its router (app-router.js: "Patch pushState to ensure external
+   changes to the history are reflected in the Next.js Router"). Every path
+   below is also a real route -- the dedicated SEO pages -- so the router then
+   fetched and rendered that page, tearing down the 3D scene and replacing the
+   white modal with the full-screen dark page a few seconds later. In dev the
+   delay was however long that route took to compile; in production it would be
+   close to instant.
+
+   Next patches the instance property, not the prototype, so the native method
+   is still reachable through History.prototype. That changes the address bar
+   and does nothing else. */
+function setPath(path: string) {
+  if (typeof window === "undefined") return
+  try {
+    History.prototype.pushState.call(window.history, null, "", path)
+  } catch {
+    // Better to leave the URL alone than to trigger the navigation.
+  }
+}
 
 export default function SpinningCoilScene() {
   const [selectedDot, setSelectedDot] = useState<DotInfoKey | null>(null);
@@ -31,6 +54,20 @@ export default function SpinningCoilScene() {
     } else if (pathToDotKey[path]) {
       setSelectedDot(pathToDotKey[path]);
     }
+  }, []);
+
+  /* With the native pushState the entries carry no Next.js state, so Next's
+     own popstate handler ignores them. Sync the modals to the URL ourselves so
+     the back button closes what is open instead of doing nothing. */
+  useEffect(() => {
+    const handlePopState = () => {
+      const path = window.location.pathname;
+      setShowAboutMe(path === '/about');
+      setSelectedDot(pathToDotKey[path] ?? null);
+    };
+
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
   useEffect(() => {
@@ -58,22 +95,22 @@ export default function SpinningCoilScene() {
     const key = dotKeys[index];
     setSelectedDot(key);
     const path = dotKeyToPath[key];
-    if (path) window.history.pushState(null, '', path);
+    if (path) setPath(path);
   };
 
   const handleDotClose = () => {
     setSelectedDot(null);
-    window.history.pushState(null, '', '/');
+    setPath('/');
   };
 
   const handleAboutOpen = () => {
     setShowAboutMe(true);
-    window.history.pushState(null, '', '/about');
+    setPath('/about');
   };
 
   const handleAboutClose = () => {
     setShowAboutMe(false);
-    window.history.pushState(null, '', '/');
+    setPath('/');
   };
 
   const cameraPosition: [number, number, number] = isMobile ? [0, 10, 15] : [0, 8, 12];

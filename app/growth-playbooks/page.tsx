@@ -13,7 +13,7 @@ export default function GrowthJamsPage() {
           ← Back to Universe
         </Link>
 
-        <h1 className="text-4xl font-bold mb-2">Growth Jams</h1>
+        <h1 className="text-4xl font-bold mb-2">Growth Playbooks</h1>
         <p className="text-gray-400 mb-12">Unsolicited growth strategies and marketing playbooks for Web3 projects.</p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
