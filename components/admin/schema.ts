@@ -359,7 +359,7 @@ export const SECTIONS: Section[] = [
           kind: 'image',
           key: 'shareImage',
           label: 'Share image',
-          hint: 'The picture on link cards in X, LinkedIn, Telegram and Slack. 1200×630 works best.',
+          hint: 'Optional. Every page already gets its own generated 1200×630 preview card (lib/og.tsx), and that card wins on og:image. An image here is only added as the X card image.',
         },
         { kind: 'favicon', key: 'favicon', label: 'Favicon' },
         { kind: 'seopages', key: 'pages', scope: 'others', label: 'Other pages' },

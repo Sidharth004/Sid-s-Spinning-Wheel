@@ -55,8 +55,10 @@ function pageMeta(key: SeoPageKey): Metadata {
     authors: [{ name: defaultAuthor, url: siteUrl }],
     alternates: { canonical: url },
     openGraph: { title: shareTitle, description: shareDescription, url, siteName, type: 'website', images },
+    // every page has a generated 1200x630 card (app/**/opengraph-image.tsx),
+    // which Next adds to og:image itself, so the large card always has a picture
     twitter: {
-      card: images ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title: shareTitle,
       description: shareDescription,
       creator: seo.twitterHandle || undefined,

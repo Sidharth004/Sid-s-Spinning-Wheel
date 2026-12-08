@@ -7,6 +7,37 @@ import rawContent from './content.json'
 
 // ---------- Shared Types ----------
 
+export interface QuestTweet {
+  id: string
+  handle: string
+  url: string
+}
+
+export interface QuestSponsor {
+  name: string
+  logo?: string | null
+  url?: string
+}
+
+/* The long-form write-up behind a side quest. Only quests that have one of
+   these can expand in the modal; everything else renders as before. */
+export interface QuestDetail {
+  kicker: string
+  date: string
+  /* One short line, used by the LATEST marker on the home page. \n breaks it
+     into separate blocks. */
+  hook: string
+  /* A substring of `hook` to lift to white. The site has two text colours --
+     white for headings, #D3D3D3 for body -- so this is emphasis using the
+     hierarchy that already exists rather than a third style. */
+  hookHighlight?: string
+  story: string[]
+  stats?: { value: string; label: string }[]
+  sponsors?: QuestSponsor[]
+  gallery?: { src: string; alt: string }[]
+  tweets?: QuestTweet[]
+}
+
 export interface SideQuest {
   id: string
   title: string
@@ -14,6 +45,12 @@ export interface SideQuest {
   image: string | null
   ctaText: string
   ctaLink: string
+  /* Optional, all of them. A quest without these behaves exactly as before. */
+  slug?: string
+  imageFit?: "cover" | "contain"
+  /* Flags the quest the home-page marker points at. */
+  latest?: boolean
+  detail?: QuestDetail
 }
 
 export interface GrowthJam {

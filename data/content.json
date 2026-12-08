@@ -451,7 +451,74 @@
       "description": "Solana Breakpoint came to London, so I turned up dressed as a British royal guard - and then sold the advertising space on the uniform. Projects bid for a spot, the winners got branded onto the outfit, and the whole thing walked the conference as a billboard.",
       "image": "/royal_guard_bp26.webp",
       "ctaText": "See it on X",
-      "ctaLink": "https://x.com/sidisgame/status/2122964607195041887"
+      "ctaLink": "https://x.com/sidisgame/status/2122964607195041887",
+      "slug": "royal-guard-breakpoint-2026",
+      "latest": true,
+      "detail": {
+        "kicker": "Solana Breakpoint 2026 - London",
+        "date": "November 2026",
+        "hook": "Turned my British Royal Guard outfit into ad space at Solana Breakpoint 2026\na \"Purple Cow\" stunt that put GMGN, Brave and more projects in front of the crowd.",
+        "hookHighlight": "British Royal Guard",
+        "story": [
+          "Breakpoint 2026 landed in London, which made the costume choose itself: a Guards tunic in full ceremonial red, gold buttons and epaulettes down the front, worn with a pair of visor shades no actual royal guard has ever been issued.",
+          "The actual side quest was the business model. Rather than wear my own branding, I auctioned the surface area. Projects bid for advertisement spots on the outfit, and the winning bids were branded onto the uniform before the conference floor opened.",
+          "Then I just walked it. A royal guard covered in sponsor logos is hard to walk past at a Solana conference, and the outfit picked up a steady run of attention and media coverage across the week - which is exactly what the projects who bid were buying."
+        ],
+        "stats": [],
+        "sponsors": [
+          {
+            "name": "Brave"
+          },
+          {
+            "name": "BAT"
+          },
+          {
+            "name": "openapps.xyz"
+          },
+          {
+            "name": "Solana"
+          },
+          {
+            "name": "GMGN"
+          },
+          {
+            "name": "AMUA"
+          },
+          {
+            "name": "tokenised GBP"
+          },
+          {
+            "name": "SP3ND"
+          }
+        ],
+        "gallery": [
+          {
+            "src": "/bp26_side_quest/2122964607195041887-2.jpg",
+            "alt": "The back of the tunic, embroidered with Brave, BAT and openapps.xyz"
+          },
+          {
+            "src": "/bp26_side_quest/2122964607195041887-3.jpg",
+            "alt": "With the tailor who stitched the sponsor logos onto the uniform"
+          }
+        ],
+        "tweets": [
+          {
+            "id": "2122964607195041887",
+            "handle": "sidisgame",
+            "url": "https://x.com/sidisgame/status/2122964607195041887"
+          },
+          {
+            "id": "2122954344530096271",
+            "handle": "solana",
+            "url": "https://x.com/solana/status/2122954344530096271"
+          },
+          {
+            "id": "2123171882308718912",
+            "handle": "jasonrodrigues",
+            "url": "https://x.com/jasonrodrigues/status/2123171882308718912"
+          }
+        ]
+      }
     }
   ],
   "growthPlaybooks": [
