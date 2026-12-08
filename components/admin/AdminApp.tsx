@@ -20,12 +20,16 @@ type Status =
   | { kind: 'idle' }
   | { kind: 'saving' }
   | { kind: 'saved'; at: Date }
-  | { kind: 'error'; message: string }
+  | { kind: 'publishing' }
+  | { kind: 'published'; at: Date; commit: string; deploymentsUrl: string }
+  | { kind: 'error'; message: string; retry?: string[] }
 
 /* ============================================================
    The board: sidebar of sections, one editor at a time, one Save
    for everything. Edits stay in memory until Save writes
-   data/content.json; the dev server then hot-reloads the site.
+   data/content.json; the dev server then hot-reloads the site, and the
+   save is published: committed and pushed, so Vercel deploys it live
+   (lib/publish.ts).
    ============================================================ */
 
 export function AdminApp() {
@@ -59,6 +63,25 @@ export function AdminApp() {
   // clearing it again doesn't count as a change.
   const cleaned = useMemo(() => (content ? cleanAll(content) : null), [content])
   const dirty = cleaned !== null && JSON.stringify(cleaned) !== saved
+
+  const publish = useCallback(async (sections: string[]) => {
+    setStatus({ kind: 'publishing' })
+    try {
+      const pub = await fetch('/api/admin/publish', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sections }),
+      })
+      const result = await pub.json().catch(() => ({}))
+      if (pub.ok && result.ok) {
+        setStatus({ kind: 'published', at: new Date(), commit: result.commit, deploymentsUrl: result.deploymentsUrl })
+      } else {
+        setStatus({ kind: 'error', message: result.error ?? `Saved, but publishing failed (${pub.status}).`, retry: sections })
+      }
+    } catch {
+      setStatus({ kind: 'error', message: 'Saved, but could not reach the dev server to publish.', retry: sections })
+    }
+  }, [])
 
   const save = useCallback(async () => {
     if (!cleaned || !dirty) return
@@ -104,10 +127,14 @@ export function AdminApp() {
       return
     }
     // keep the in-memory copy (and which rows are open); just mark it saved
+    const before = JSON.parse(saved || '{}') as Content
+    const changed = SECTIONS.filter((s) => JSON.stringify(next[s.key]) !== JSON.stringify(before[s.key])).map((s) => s.label)
     setSaved(JSON.stringify(next))
     setVersion(data.version)
-    setStatus({ kind: 'saved', at: new Date() })
-  }, [cleaned, dirty, version, saved])
+
+    // then publish it: commit + push, and Vercel deploys
+    await publish(changed)
+  }, [cleaned, dirty, version, saved, publish])
 
   // ⌘S / Ctrl+S saves; leaving with unsaved edits asks first.
   useEffect(() => {
@@ -154,11 +181,16 @@ export function AdminApp() {
               Discard
             </button>
           )}
+          {status.kind === 'error' && status.retry && !dirty && (
+            <button type="button" className="adm-btn adm-btn--quiet" onClick={() => publish(status.retry ?? [])}>
+              Retry publish
+            </button>
+          )}
           <button
             type="button"
             className="adm-btn adm-btn--primary"
             onClick={save}
-            disabled={!dirty || status.kind === 'saving'}
+            disabled={!dirty || status.kind === 'saving' || status.kind === 'publishing'}
           >
             {status.kind === 'saving' ? 'Saving…' : 'Save'}
             <kbd>⌘S</kbd>
@@ -220,6 +252,16 @@ function StatusText({ status, dirty }: { status: Status; dirty: boolean }) {
     return (
       <span className="adm-status">
         Saved {status.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} — the site has updated
+      </span>
+    )
+  if (status.kind === 'publishing') return <span className="adm-status">Saved · publishing…</span>
+  if (status.kind === 'published')
+    return (
+      <span className="adm-status">
+        Published {status.at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · live in about a minute ·{' '}
+        <a href={status.deploymentsUrl} target="_blank" rel="noreferrer">
+          Vercel ↗
+        </a>
       </span>
     )
   return <span className="adm-status">All saved</span>

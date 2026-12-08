@@ -23,6 +23,12 @@ function hostname(hostHeader: string | null) {
   }
 }
 
+/** True when a Host header names this machine (not another device on the network). */
+export function isLocalHost(hostHeader: string | null) {
+  const name = hostname(hostHeader)
+  return Boolean(name && LOCAL_HOSTS.has(name))
+}
+
 /** True only for a dev-server request made from this machine, by this site. */
 export function adminRequestAllowed(req: Request) {
   if (!adminEnabled) return false
