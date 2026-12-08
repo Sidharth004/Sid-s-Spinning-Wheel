@@ -1,49 +1,23 @@
 import Link from 'next/link'
-import { experiences, type Achievement } from '@/data/portfolio'
+import { experiences, sections } from '@/data/portfolio'
+import { Achievements } from '@/components/site/Achievements'
 import { seoMeta } from '@/data/seo'
 import { Shell } from '@/components/site/Shell'
+import { tabHref } from '@/components/site/nav'
 import { yearRange } from '@/components/site/format'
 
 export const metadata = seoMeta.experience
 
-/* Achievements store their links as {text, url} pairs pointing at a phrase
-   inside the sentence — splice them back into the sentence as real anchors. */
-function renderAchievement(achievement: Achievement, key: string) {
-  const links = achievement.links ?? []
-  if (links.length === 0) return <li key={key}>{achievement.text}</li>
-
-  const parts: React.ReactNode[] = []
-  let rest = achievement.text
-  let i = 0
-
-  for (const link of links) {
-    const at = rest.indexOf(link.text)
-    if (at === -1) continue
-    if (at > 0) parts.push(rest.slice(0, at))
-    parts.push(
-      <a key={`${key}-${i++}`} className="inline-link" href={link.url} target="_blank" rel="noopener noreferrer">
-        {link.text}
-      </a>
-    )
-    rest = rest.slice(at + link.text.length)
-  }
-  if (rest) parts.push(rest)
-
-  return <li key={key}>{parts}</li>
-}
-
 export default function ExperiencePage() {
   return (
     <Shell active="experience">
-      <Link href="/" className="backlink">
+      <Link href={tabHref('experience')} className="backlink">
         <span className="arrow">←</span> index
       </Link>
 
       <div className="pagehead">
-        <h1>Experience</h1>
-        <p className="dek">
-          Moving between writing, product, and growth — mostly in crypto, mostly remote.
-        </p>
+        <h1>{sections.experience.title}</h1>
+        <p className="dek">{sections.experience.dek}</p>
       </div>
 
       {experiences.map((job) => (
@@ -63,11 +37,7 @@ export default function ExperiencePage() {
               {job.role} · {job.location} · {job.duration}
             </p>
 
-            <ul className="bullets">
-              {job.achievements.map((achievement, i) =>
-                renderAchievement(achievement, `${job.company}-${i}`)
-              )}
-            </ul>
+            <Achievements items={job.achievements} />
 
             {job.tech && <p className="job-tech">{job.tech}</p>}
           </div>

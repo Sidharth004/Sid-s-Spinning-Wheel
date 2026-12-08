@@ -7,7 +7,7 @@ type Project = {
   ctaLink: string
 }
 
-/* Card used by both Side Quests and Growth Jams — image on top,
+/* Card used by both Side Quests and Growth Playbooks — image on top,
    title, description, then the CTA as a plain text link. */
 export function ProjectCard({ project }: { project: Project }) {
   const src = project.image
@@ -26,7 +26,7 @@ export function ProjectCard({ project }: { project: Project }) {
       <h3 className="card-title">{project.title}</h3>
       <p className="card-desc">{project.description}</p>
       <a className="card-cta" href={project.ctaLink} target="_blank" rel="noopener noreferrer">
-        {project.ctaText} <span className="arrow">→</span>
+        {project.ctaText} <span className="arrow">↗</span>
       </a>
     </article>
   )

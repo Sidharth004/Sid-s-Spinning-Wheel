@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { writing } from '@/data/portfolio'
+import { writing, sections } from '@/data/portfolio'
 import { seoMeta } from '@/data/seo'
 import { Shell } from '@/components/site/Shell'
+import { tabHref } from '@/components/site/nav'
 
 export const metadata = seoMeta.writing
 
@@ -10,16 +11,13 @@ const years = [...writing.professional].sort((a, b) => b.year - a.year)
 export default function WritingPage() {
   return (
     <Shell active="writing">
-      <Link href="/" className="backlink">
+      <Link href={tabHref('writing')} className="backlink">
         <span className="arrow">←</span> index
       </Link>
 
       <div className="pagehead">
-        <h1>Writing</h1>
-        <p className="dek">
-          Research, explainers, and hot takes on crypto infrastructure, AI agents, and the occasional
-          marketing lesson.
-        </p>
+        <h1>{sections.writing.title}</h1>
+        <p className="dek">{sections.writing.dek}</p>
       </div>
 
       <div className="entries">

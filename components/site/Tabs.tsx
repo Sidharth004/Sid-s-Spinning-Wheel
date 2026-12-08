@@ -1,32 +1,56 @@
 'use client'
 
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+import { tabHref, type TabKey } from './nav'
 
 export type TabDef = {
-  key: string
+  key: TabKey
   label: string
-  count?: number
   panel: React.ReactNode
 }
 
-/* One section, many panels. Every panel stays in the DOM and is hidden with
-   the `hidden` attribute rather than unmounted, so crawlers still read all of
-   it. The active tab is mirrored into the URL hash for deep links. */
-export function Tabs({ tabs, defaultKey }: { tabs: TabDef[]; defaultKey: string }) {
-  const [active, setActive] = useState(defaultKey)
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
+/* One section, many panels. The tabs are real links and the active one is read
+   off the URL by the page, so switching tabs is an internal route change the
+   header nav can drive too. Every panel stays in the DOM and is hidden with the
+   `hidden` attribute rather than unmounted, so crawlers still read all of it. */
+export function Tabs({ tabs, activeKey }: { tabs: TabDef[]; activeKey: string }) {
+  const router = useRouter()
+  const tabRefs = useRef<(HTMLAnchorElement | null)[]>([])
+  const listRef = useRef<HTMLDivElement>(null)
+  const [fade, setFade] = useState<'none' | 'start' | 'end' | 'both'>('none')
 
-  // Honour a #hash on load, but only after hydration so SSR and the first
-  // client render agree on the default tab.
+  /* The row scrolls sideways on narrow screens: fade whichever side is
+     clipped, and keep the active tab in view when the URL changes it. */
   useEffect(() => {
-    const fromHash = window.location.hash.replace('#', '')
-    if (fromHash && tabs.some((tab) => tab.key === fromHash)) setActive(fromHash)
-  }, [tabs])
+    const list = listRef.current
+    if (!list) return
+    const update = () => {
+      const start = list.scrollLeft > 2
+      const end = list.scrollLeft + list.clientWidth < list.scrollWidth - 2
+      setFade(start && end ? 'both' : start ? 'start' : end ? 'end' : 'none')
+    }
+    update()
+    list.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      list.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [])
 
-  const select = (key: string) => {
-    setActive(key)
-    window.history.replaceState(null, '', `#${key}`)
-  }
+  useEffect(() => {
+    const list = listRef.current
+    const tab = tabRefs.current[tabs.findIndex((t) => t.key === activeKey)]
+    if (!list || !tab) return
+    const left = tab.offsetLeft // .tablist is the offsetParent
+    const right = left + tab.offsetWidth
+    if (left < list.scrollLeft) list.scrollTo({ left: left - 24, behavior: 'smooth' })
+    else if (right > list.scrollLeft + list.clientWidth)
+      list.scrollTo({ left: right - list.clientWidth + 24, behavior: 'smooth' })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- tabs is rebuilt every render
+  }, [activeKey])
 
   const onKeyDown = (event: React.KeyboardEvent, index: number) => {
     const last = tabs.length - 1
@@ -39,32 +63,37 @@ export function Tabs({ tabs, defaultKey }: { tabs: TabDef[]; defaultKey: string 
 
     if (next === null) return
     event.preventDefault()
-    select(tabs[next].key)
+    router.push(tabHref(tabs[next].key), { scroll: false })
     tabRefs.current[next]?.focus()
   }
 
   return (
-    <div className="tabs">
-      <div className="tablist" role="tablist" aria-label="Portfolio sections">
+    <div className="tabs" id="tabs">
+      <div
+        ref={listRef}
+        className="tablist"
+        role="tablist"
+        aria-label="Portfolio sections"
+        data-fade={fade}
+      >
         {tabs.map((tab, i) => (
-          <button
+          <Link
             key={tab.key}
             ref={(el) => {
               tabRefs.current[i] = el
             }}
+            href={tabHref(tab.key)}
+            scroll={false}
             className="tab"
             role="tab"
-            type="button"
             id={`tab-${tab.key}`}
             aria-controls={`panel-${tab.key}`}
-            aria-selected={active === tab.key}
-            tabIndex={active === tab.key ? 0 : -1}
-            onClick={() => select(tab.key)}
+            aria-selected={activeKey === tab.key}
+            tabIndex={activeKey === tab.key ? 0 : -1}
             onKeyDown={(event) => onKeyDown(event, i)}
           >
             {tab.label}
-            {tab.count !== undefined && <span className="tab-count">{tab.count}</span>}
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -75,7 +104,7 @@ export function Tabs({ tabs, defaultKey }: { tabs: TabDef[]; defaultKey: string 
           role="tabpanel"
           id={`panel-${tab.key}`}
           aria-labelledby={`tab-${tab.key}`}
-          hidden={active !== tab.key}
+          hidden={activeKey !== tab.key}
         >
           {tab.panel}
         </div>

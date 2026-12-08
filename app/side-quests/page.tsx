@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { sideQuests } from '@/data/portfolio'
+import { sideQuests, sections } from '@/data/portfolio'
 import { seoMeta } from '@/data/seo'
 import { Shell } from '@/components/site/Shell'
+import { tabHref } from '@/components/site/nav'
 import { ProjectCard } from '@/components/site/ProjectCard'
 
 export const metadata = seoMeta.sideQuests
@@ -12,15 +13,13 @@ const quests = [...sideQuests].reverse()
 export default function SideQuestsPage() {
   return (
     <Shell active="side-quests" wide>
-      <Link href="/" className="backlink">
+      <Link href={tabHref('side-quests')} className="backlink">
         <span className="arrow">←</span> index
       </Link>
 
       <div className="pagehead">
-        <h1>Side Quests</h1>
-        <p className="dek">
-          Weekend builds, half-serious experiments, and a few things that escaped into the world.
-        </p>
+        <h1>{sections.sideQuests.title}</h1>
+        <p className="dek">{sections.sideQuests.dek}</p>
       </div>
 
       <div className="cards">

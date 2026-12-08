@@ -4,12 +4,12 @@
   "description": "Portfolio and Digital Universe of Sidharth",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "32x32 48x48 64x64",
-      "type": "image/x-icon"
+      "src": "/icon",
+      "sizes": "64x64",
+      "type": "image/png"
     },
     {
-      "src": "/apple-touch-icon.png",
+      "src": "/apple-icon",
       "sizes": "180x180",
       "type": "image/png"
     }

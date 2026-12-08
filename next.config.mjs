@@ -16,6 +16,20 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
+  // Browsers and crawlers still ask for these fixed paths; serve the icons
+  // generated from the profile photo (app/icon.tsx, app/apple-icon.tsx).
+  async rewrites() {
+    return [
+      { source: '/favicon.ico', destination: '/icon' },
+      { source: '/apple-touch-icon.png', destination: '/apple-icon' },
+    ]
+  },
+  async redirects() {
+    return [
+      // Growth Jams were renamed Growth Playbooks (2026-12).
+      { source: '/growth-jams', destination: '/growth-playbooks', permanent: true },
+    ]
+  },
   experimental: {
     webpackBuildWorker: true,
     parallelServerBuildTraces: true,

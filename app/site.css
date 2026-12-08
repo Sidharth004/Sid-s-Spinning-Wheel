@@ -57,7 +57,7 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 48; /* over the polaroids (46, 47 on hover), under the kite (49) */
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
 }
@@ -130,6 +130,180 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 .hero-meta a { color: var(--muted-strong); text-decoration: none; border-bottom: 1px solid var(--rule); }
 .hero-meta a:hover { color: var(--ink); border-bottom-color: var(--muted); }
 
+/* ---------- Intro (index) ----------
+   One typeface, one size. The photo floats left and the opening paragraphs
+   wrap around its curve (shape-outside), so the space beside it is used
+   by words instead of left empty. "Hello, I'm Sidharth." differs only by
+   ink and weight. The rest of the story opens in place below. */
+
+.intro::after { content: ''; display: block; clear: both; }
+
+/* Photo and text side by side: the text keeps to its own column and never
+   runs underneath the photo, however tall the photo is. */
+.intro-text { display: flex; align-items: flex-start; }
+.intro-text > .avatar { float: none; flex: none; }
+.intro-text > .avatar[data-side='right'] { order: 2; }
+.intro-copy { flex: 1; min-width: 0; }
+
+/* The photo and, in the strip under it, the contact icons centred on it.
+   The space to the text moves from the photo to this column (--side-gap). */
+.intro-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-right: var(--side-gap, 1.75rem);
+}
+.intro-side[data-side='right'] { order: 2; margin: 0 0 0 var(--side-gap, 1.75rem); }
+.intro-side > .avatar { float: none; margin: 0.35rem 0 0; }
+.socials.intro-socials { gap: 1.15rem; padding-top: 1.6rem; }
+
+/* The photo (components/site/Portrait.tsx). Size, crop, shape, frame and
+   side come from the admin as data-* attributes and --pf-* variables.
+   Every shape is a border-radius, and shape-outside: margin-box follows
+   border-radius, so text wraps the real outline of the round shapes. */
+.avatar {
+  --pf-w: var(--pf-size, 9rem);
+  --pf-h: var(--pf-w);
+  --pf-gap: var(--pf-gap-set, 1.75rem);
+  --pf-pad: var(--pf-pad-set, 5px);
+  --pf-radius: 50%;
+  float: left;
+  display: block;
+  box-sizing: border-box;
+  width: var(--pf-w);
+  height: var(--pf-h);
+  margin: 0.35rem var(--pf-gap) 0.75rem 0;
+  padding: var(--pf-pad);
+  border-radius: var(--pf-radius);
+  background: var(--paper);
+  box-shadow:
+    0 0 0 1px var(--rule),
+    0 18px 36px -20px rgba(17, 17, 17, 0.45);
+  shape-outside: margin-box;
+  shape-margin: 0.25rem;
+}
+.avatar[data-side='right'] { float: right; margin: 0.35rem 0 0.75rem var(--pf-gap); }
+
+.avatar[data-shape='squircle'] { --pf-radius: 30%; }
+.avatar[data-shape='rounded'] { --pf-radius: 14%; }
+.avatar[data-shape='arch'] { --pf-h: calc(var(--pf-w) * 1.25); --pf-radius: 50% 50% 9% 9% / 40% 40% 7% 7%; }
+.avatar[data-shape='pebble'] { --pf-h: calc(var(--pf-w) * 1.08); --pf-radius: 58% 42% 52% 48% / 46% 54% 46% 54%; }
+.avatar[data-shape='leaf'] { --pf-radius: 50% 8%; }
+/* Text follows the curve only where the outline is round; beside straight
+   sides a curve-hugging wrap just reads as a ragged edge. */
+.avatar:is([data-shape='squircle'], [data-shape='rounded'], [data-shape='arch'], [data-shape='leaf']) {
+  shape-outside: none;
+}
+
+.avatar[data-frame='soft'] { --pf-pad: 0px; box-shadow: 0 22px 40px -22px rgba(17, 17, 17, 0.55); }
+.avatar[data-frame='outline'] { background: transparent; box-shadow: 0 0 0 1px var(--muted); }
+.avatar[data-frame='plain'] { --pf-pad: 0px; background: transparent; box-shadow: none; }
+
+.avatar-clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+  /* Safari: keep the rounded clip while the image is transformed */
+  isolation: isolate;
+}
+
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--pf-x, 50%) var(--pf-y, 50%);
+  transform: scale(var(--pf-zoom, 1));
+  transform-origin: var(--pf-x, 50%) var(--pf-y, 50%);
+}
+
+/* the h1 is just the first paragraph, typographically */
+.hello {
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.75;
+  letter-spacing: inherit;
+  color: var(--ink-soft);
+  margin: 0 0 1.35rem;
+  text-wrap: pretty;
+}
+
+.hello-hi { color: var(--ink); font-weight: 500; }
+
+.more { clear: both; padding-top: 1.35rem; }
+
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font: inherit;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  padding: 0 0 1px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--rule);
+  transition: border-color 0.15s ease;
+}
+.more-toggle:hover { border-bottom-color: var(--ink); }
+.more-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 2px; }
+.more-toggle .xp-icon { width: 0.6rem; height: 0.6rem; margin: 0; color: var(--ink); }
+.more[data-open='true'] .xp-icon::after { transform: rotate(0deg); }
+
+.more-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.more[data-open='true'] .more-detail { grid-template-rows: 1fr; }
+.more-inner { overflow: hidden; min-height: 0; }
+
+.more-body {
+  padding-top: 1.35rem;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+.more[data-open='true'] .more-body { opacity: 1; transform: none; transition-delay: 0.06s; }
+
+
+#about { scroll-margin-top: 6rem; }
+
+/* Phones: too narrow for a graceful wrap. The photo sits beside the
+   opening line instead, and the paragraphs run full width below. */
+@media (max-width: 40rem) {
+  .intro-text {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0;
+    align-items: center;
+  }
+  .intro-copy, .intro-side { display: contents; }
+  .intro-text > *, .intro-copy > *, .intro-side > * { grid-column: 1 / -1; }
+  /* phones: the icons follow the paragraphs, before "More about me" */
+  .socials.intro-socials { order: 1; padding-top: 1.5rem; }
+  .intro-text .avatar {
+    /* 60% of the desktop size, kept between 4.5rem and 9rem so the hello
+       beside it never gets squeezed into a sliver */
+    --pf-w: clamp(4.5rem, calc(var(--pf-size, 9rem) * 0.6), 9rem);
+    grid-column: 1;
+    grid-row: 1;
+    float: none;
+    margin: 0 calc(var(--pf-gap) * 0.65) 0 0;
+    shape-outside: none;
+  }
+  .intro-text .avatar:not([data-frame='soft']):not([data-frame='plain']) { --pf-pad: min(var(--pf-pad-set, 5px), 10px); }
+  /* a right-hand photo sits right of the hello on phones too */
+  .intro-text:has(.avatar[data-side='right']) { grid-template-columns: minmax(0, 1fr) auto; }
+  .intro-text .avatar[data-side='right'] { grid-column: 2; margin: 0 0 0 calc(var(--pf-gap) * 0.65); }
+  .intro-text:has(.avatar[data-side='right']) .intro-copy > .hello { grid-column: 1; }
+  .intro-copy > .hello { grid-column: 2; grid-row: 1; margin: 0; }
+  .intro-copy > .hello + p { margin-top: 1.5rem; }
+}
+
 /* ---------- Prose ---------- */
 
 .prose p { margin: 0 0 1.35rem; color: var(--ink-soft); text-wrap: pretty; }
@@ -177,7 +351,7 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 
 .seeall:hover { color: var(--ink); }
 .seeall .arrow { display: inline-block; transition: transform 0.15s ease; }
-.seeall:hover .arrow { transform: translateX(3px); }
+.seeall:hover .arrow { transform: translate(2px, -2px); }
 
 /* ---------- Tabs ----------
    One section header row; panels swap below it. The active tab's underline
@@ -186,23 +360,42 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 .tabs { margin-top: 5.5rem; }
 
 .tablist {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
+  flex-wrap: nowrap;
+  gap: 1.2rem;
   padding-bottom: 0.9rem;
-  border-bottom: 1px solid var(--rule);
+  /* the rule is drawn inside the box so the scroll container can't clip
+     the active underline that sits on it */
+  box-shadow: inset 0 -1px 0 var(--rule);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  white-space: nowrap;
+}
+
+.tablist::-webkit-scrollbar { display: none; }
+
+/* When the row overflows (phones), the clipped side fades out. */
+.tablist[data-fade='end'] {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.tablist[data-fade='start'] {
+  -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to left, #000 calc(100% - 2.5rem), transparent);
+}
+.tablist[data-fade='both'] {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem, #000 calc(100% - 2.5rem), transparent);
 }
 
 .tab {
-  appearance: none;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  font-size: 1rem;
+  flex: none;
+  font-size: 0.95rem;
   line-height: 1.5;
   color: var(--muted);
+  text-decoration: none;
   cursor: pointer;
   position: relative;
   transition: color 0.15s ease;
@@ -216,19 +409,13 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
   position: absolute;
   left: 0;
   right: 0;
-  bottom: calc(-0.9rem - 1px);
+  bottom: -0.9rem;
   height: 1px;
   background: var(--ink);
 }
 
-.tab:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 2px; }
-
-.tab-count {
-  font-size: 0.8rem;
-  color: var(--muted);
-  margin-left: 0.35rem;
-  vertical-align: 1px;
-}
+/* an outline would be clipped by the scrolling row, so focus underlines instead */
+.tab:focus-visible { outline: none; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 
 .tabpanel { padding-top: 0.25rem; }
 .tabpanel[hidden] { display: none !important; }
@@ -252,7 +439,7 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 .panel-foot a:hover .arrow { transform: translateX(3px); }
 
 @media (max-width: 40rem) {
-  .tablist { gap: 0.5rem 1.25rem; font-size: 0.95rem; }
+  .tablist { gap: 1.15rem; }
 }
 
 /* ---------- Entry lists ----------
@@ -322,6 +509,154 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
   .entry-meta { font-size: 0.9rem; }
 }
 
+/* ---------- Experience, opened in place ----------
+   A role row is a button; its detail drawer opens beneath it inside the
+   same row column. Height animates with the 0fr → 1fr grid trick. */
+
+.xp-toggle {
+  width: 100%;
+  font: inherit;
+  text-align: left;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  align-items: center;
+}
+
+.xp-toggle .entry-meta { margin-left: auto; }
+
+/* a plus that turns into a minus */
+.xp-icon {
+  position: relative;
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-left: -0.25rem;
+  color: var(--muted);
+  transition: color 0.15s ease;
+}
+.xp-icon::before,
+.xp-icon::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  height: 1.5px;
+  margin-top: -0.75px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xp-icon::after { transform: rotate(90deg); }
+.xp-item[data-open='true'] .xp-icon::after { transform: rotate(0deg); }
+
+.xp-toggle:hover .xp-icon,
+.xp-item[data-open='true'] .xp-icon { color: var(--ink); }
+.xp-item[data-open='true'] .entry-title { color: var(--ink); }
+.xp-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+
+.xp-detail {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.xp-item[data-open='true'] .xp-detail { grid-template-rows: 1fr; }
+
+.xp-detail-inner { overflow: hidden; min-height: 0; }
+
+.xp-body {
+  padding: 0.1rem 0 1.75rem;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+.xp-item[data-open='true'] .xp-body { opacity: 1; transform: none; transition-delay: 0.06s; }
+
+.xp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 1.1rem;
+  padding-top: 0.15rem;
+}
+
+
+/* A promotion: earlier titles lead into the current one, in the row
+   (muted, with an arrow) and, opened, as a two-step ladder with dates. */
+/* each title stays whole, so a narrow row breaks between titles, not inside one */
+.xp-was, .xp-now { white-space: nowrap; }
+.xp-up { margin: 0 0.35rem; color: var(--muted); }
+
+.xp-ladder {
+  list-style: none;
+  margin: 0 0 0.9rem;
+  padding: 0.15rem 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.xp-ladder li {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+  padding-left: 1.1rem;
+  line-height: 1.6;
+}
+.xp-ladder li + li { margin-top: 0.35rem; }
+/* the rungs: a filled dot for now, hollow for before, joined by a hairline */
+.xp-ladder li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.55em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid var(--muted);
+}
+.xp-ladder li:first-child::before { background: var(--ink-soft); border-color: var(--ink-soft); }
+.xp-ladder li + li::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  bottom: calc(100% - 0.55em);
+  height: calc(1.6em + 0.35rem - 7px);
+  width: 1px;
+  background: var(--rule);
+}
+.xp-ladder-role { color: var(--muted-strong); }
+.xp-meta:empty { display: none; }
+
+.xp-visit {
+  color: var(--muted-strong);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.xp-visit:hover { color: var(--ink); border-bottom-color: var(--muted); }
+
+.xp-all {
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.xp-all:hover { color: var(--ink); }
+
+/* Section links land on the tab row, clear of the sticky top bar. */
+#tabs { scroll-margin-top: 5rem; }
+@media (max-width: 40rem) { #tabs { scroll-margin-top: 7.5rem; } }
+
 /* ---------- Project cards ---------- */
 
 .cards {
@@ -383,7 +718,7 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 
 .card-cta:hover { color: var(--ink); }
 .card-cta .arrow { display: inline-block; transition: transform 0.15s ease; }
-.card-cta:hover .arrow { transform: translateX(3px); }
+.card-cta:hover .arrow { transform: translate(2px, -2px); }
 
 /* ---------- Page headers (inner pages) ---------- */
 
@@ -468,19 +803,6 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
   .job-when { padding: 0 0 0.6rem; font-size: 0.9rem; }
 }
 
-/* ---------- Footer ---------- */
-
-.footer {
-  border-top: 1px solid var(--rule);
-  padding: 2rem 0 3.5rem;
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-
-.footer-inner { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-.footer a { color: var(--muted); text-decoration: none; transition: color 0.15s ease; }
-.footer a:hover { color: var(--ink); }
-
 /* ---------- Misc ---------- */
 
 .socials { display: flex; gap: 1.5rem; padding-top: 0.25rem; }
@@ -490,3 +812,313 @@ body.paper ::selection { background: #e8e8e4; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   body.paper * { transition: none !important; animation: none !important; }
 }
+
+/* ---------- What's New ----------
+   One row per item: date · title · arrow. Linked rows are links end to end;
+   the arrow nudges on hover. Rows without a link carry no arrow. */
+
+.news { list-style: none; margin: 0; padding: 0; }
+.news li { border-bottom: 1px solid var(--rule); }
+
+.news-row {
+  display: grid;
+  grid-template-columns: var(--year-col) minmax(0, 1fr) 1.25rem;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 1.05rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.news-date {
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.news-title { text-wrap: pretty; }
+
+.news-arrow {
+  justify-self: end;
+  color: var(--muted);
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.news-row--link:hover .news-title { color: var(--muted-strong); }
+.news-row--link:hover .news-arrow { color: var(--ink); transform: translate(2px, -2px); }
+.news-row--link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+
+.news-empty { color: var(--muted); padding-top: 1.5rem; }
+
+/* Polaroids: a row's photo pinned in the white page margins, never inside
+   the row. Width is a share of the margin (--size), so they grow and shrink
+   with the screen; --across places them from the column (0) out to the
+   screen edge (1); --shift nudges them off their row; --tilt leans them.
+   All set per photo in WhatsNewList (auto, or by hand in the admin).
+   Hovering a row straightens and lifts its photo. Wide screens only:
+   below that there is no margin to pin them in. */
+.news-polaroid { display: none; }
+
+@media (min-width: 1100px) {
+  .news li { position: relative; }
+
+  /* above the meadow (45) so it never tints them, below the top bar (48) */
+  .news-polaroid {
+    --pw: clamp(8rem, calc(var(--margin-room) * var(--size, 0.66)), 22rem);
+    --reach: calc(1.75rem + max(0px, var(--margin-room) - var(--pw) - 1.75rem) * var(--across, 0.4));
+    display: block;
+    position: absolute;
+    z-index: 46;
+    top: 50%;
+    width: var(--pw);
+    padding: calc(var(--pw) * 0.045) calc(var(--pw) * 0.045) calc(var(--pw) * 0.17);
+    box-sizing: border-box;
+    background: #fff;
+    border-radius: 2px;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.04),
+      0 1px 2px rgba(0, 0, 0, 0.06),
+      0 10px 24px -10px rgba(0, 0, 0, 0.24);
+    transform: translateY(calc(-50% + var(--shift, 0rem))) rotate(var(--tilt, -3deg));
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    animation: polaroid-in 0.6s var(--delay, 0s) cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .news-polaroid[data-side='right'] { left: calc(100% + var(--reach)); }
+  .news-polaroid[data-side='left'] { right: calc(100% + var(--reach)); }
+
+  .news-polaroid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: 50% 28%;
+    background: #f1f1ee;
+  }
+
+  .news li:hover .news-polaroid {
+    z-index: 47; /* to the top of any overlap */
+    transform: translateY(calc(-50% + var(--shift, 0rem) - 4px)) rotate(0deg) scale(1.04);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.04),
+      0 2px 4px rgba(0, 0, 0, 0.06),
+      0 18px 34px -12px rgba(0, 0, 0, 0.3);
+  }
+}
+
+/* dropped onto the page when the tab opens */
+@keyframes polaroid-in {
+  from { opacity: 0; transform: translateY(calc(-50% + var(--shift, 0rem) - 12px)) rotate(calc(var(--tilt, -3deg) * 2)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-polaroid { animation: none; transition: none; }
+}
+
+@media (max-width: 40rem) {
+  .news-row { grid-template-columns: 6.25rem minmax(0, 1fr) 1rem; gap: 0 0.75rem; }
+  .news-date { font-size: 0.875rem; }
+}
+
+/* ---------- Scenery ----------
+   Painted pieces that frame the reading column on the index page
+   (components/site/Scenery.tsx). The artwork sits on white, so it is
+   multiplied onto the paper: its white vanishes and only the paint shows.
+
+   Wide screens: pinned to the empty margins, sky top-right, meadow
+   bottom-left, sized to the margin so they never reach the text.
+   Narrow screens: no margins, so the sky opens the page and the meadow
+   closes it, both in normal flow. */
+
+:root {
+  /* the empty space either side of the column, less a little air */
+  --margin-room: calc(50vw - var(--measure) / 2 - 1rem);
+}
+
+.scenery {
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+
+.scenery video,
+.scenery img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the sky's open edges (left, bottom) feather out, so no frame shows
+   even where a browser renders video whites a touch off */
+.scenery-sky video {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0, #000 10%),
+    linear-gradient(to top, transparent 0, #000 10%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0, #000 10%),
+    linear-gradient(to top, transparent 0, #000 10%);
+  mask-composite: intersect;
+}
+
+/* The meadow vignette (MeadowScenery): a static grass layer and a tree
+   shadow layer stacked 1:1. Only the shadows move: an SVG turbulence warp
+   (#vignette-wind) shimmers the leaf edges, and a slow transform sways the
+   branches. The shadow paint is opaque dark green, so it is multiplied
+   onto the grass at part strength: the boy and the dog show through it. */
+.vignette-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.bottom-left-vignette .vignette-base,
+.bottom-left-vignette .vignette-shadows {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+}
+
+/* a touch less saturation keeps the lime from shouting over the text */
+.bottom-left-vignette .vignette-base { filter: saturate(0.88); }
+
+.bottom-left-vignette .vignette-shadows {
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+  filter: url(#vignette-wind);
+  transform-origin: 55% 0; /* the canopy is above the frame */
+  animation: vignette-sway 13s ease-in-out infinite;
+  will-change: transform, filter;
+  backface-visibility: hidden;
+}
+
+/* irregular stops so the sway never reads as a metronome */
+@keyframes vignette-sway {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) skewX(0deg); }
+  22% { transform: translate3d(2px, -1px, 0) rotate(0.35deg) skewX(0.5deg); }
+  47% { transform: translate3d(-1px, 1px, 0) rotate(-0.2deg) skewX(-0.3deg); }
+  71% { transform: translate3d(2.5px, 0.5px, 0) rotate(0.25deg) skewX(0.6deg); }
+}
+
+@keyframes scenery-in {
+  from { opacity: 0; transform: translateY(var(--drift, 0)); }
+  to { opacity: 1; transform: none; }
+}
+
+.scenery-sky { --drift: -10px; animation: scenery-in 1.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.scenery-meadow { --drift: 14px; animation: scenery-in 1.6s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (min-width: 75rem) {
+  .scenery {
+    position: fixed;
+    z-index: 45; /* above the sticky top bar: the leaves hang over its rule */
+  }
+
+  .scenery-sky {
+    z-index: 49; /* over the top bar, so the leaves hang across its rule */
+    top: 0;
+    right: 0;
+    width: min(var(--margin-room), 34rem, 60vh);
+  }
+
+}
+
+/* the meadow lives in the bottom-left margin and nowhere else: never
+   wider than the margin itself, so it cannot reach the text */
+@media (min-width: 1141px) {
+  .bottom-left-vignette {
+    position: fixed;
+    z-index: 45;
+    bottom: 0;
+    left: 0;
+    width: min(clamp(240px, 22vw, 360px), var(--margin-room));
+    aspect-ratio: 1 / 1;
+  }
+}
+
+@media (max-width: 1140px) {
+  .bottom-left-vignette { display: none; }
+}
+
+@media (max-width: 74.99rem) {
+  .scenery-sky {
+    width: min(80%, 30rem);
+    margin: -5rem 0 -3rem auto; /* up under the top bar; hero overlaps the cloud base */
+  }
+
+}
+
+@media (max-width: 40rem) {
+  .scenery-sky {
+    width: 86%;
+    margin-bottom: -2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scenery-sky,
+  .scenery-meadow { animation: none; }
+  .bottom-left-vignette .vignette-shadows { animation: none; filter: none; }
+}
+
+/* Line breaks typed in the admin show up on the site: one Enter is a new
+   line, an empty line is a gap. (Runs of spaces still collapse.) */
+.prose p,
+.hello,
+.card-desc,
+.bullets li {
+  white-space: pre-line;
+}
+
+/* ---------- Red CTA symbols (trial) ----------
+   Every "do something" mark in the tabs (the +/− on roles, ↗ and → on
+   links and cards, What's New arrows) in the kite's red. The words stay
+   grey/ink; only the symbol carries the colour. Delete this block to go
+   back to grey. */
+:root { --cta: #d63f2f; }
+.card-cta .arrow,
+.xp-arrow,
+.news-arrow,
+.seeall .arrow,
+.panel-foot .arrow,
+.xp-icon,
+.xp-toggle:hover .xp-icon,
+.xp-item[data-open='true'] .xp-icon,
+.news-row--link:hover .news-arrow {
+  color: var(--cta);
+}
+.more-toggle .xp-icon { color: var(--ink); }
+
+/* Contact tab rows carry the same ↗ as every other link in the tabs */
+.entry-arrow {
+  flex: none;
+  color: var(--cta);
+  transition: transform 0.15s ease;
+}
+.entry:hover .entry-arrow { transform: translate(2px, -2px); }
+
+/* ---------- More red, on what is already there ----------
+   Small, structural places only: the words stay ink. */
+
+/* the open tab is marked with a red rule */
+.tab[aria-selected='true']::after { background: var(--cta); }
+
+/* links in the intro and prose: the hairline under them is red */
+.prose a,
+.inline-link { border-bottom-color: color-mix(in srgb, var(--cta) 45%, transparent); }
+.prose a:hover,
+.inline-link:hover { border-bottom-color: var(--cta); }
+
+/* icons sit inside the intro's prose but are not text links: no rule */
+.prose .socials a { border-bottom: none; }
+
+/* the promotion: the "now" rung in the open entry */
+.xp-ladder li:first-child::before { background: var(--cta); border-color: var(--cta); }
+
+/* selecting text tints it the kite's red */
+body.paper ::selection { background: color-mix(in srgb, var(--cta) 18%, white); }

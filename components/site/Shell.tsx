@@ -1,18 +1,15 @@
 import Link from 'next/link'
+import { NAV_KEYS, NAV_LABELS, tabHref, type NavKey } from './nav'
+import { MeadowScenery, SkyScenery } from './Scenery'
 
 /* Shared chrome for every page of the minimal site.
    The 3D scene at /universe does not use this. */
 
-export type NavKey = 'about' | 'experience' | 'writing' | 'side-quests' | 'growth-jams' | 'contact'
+export type { NavKey }
 
-const navItems: { key: NavKey; href: string; label: string }[] = [
-  { key: 'about', href: '/about', label: 'about' },
-  { key: 'experience', href: '/experience', label: 'work' },
-  { key: 'writing', href: '/writing', label: 'writing' },
-  { key: 'side-quests', href: '/side-quests', label: 'quests' },
-  { key: 'growth-jams', href: '/growth-jams', label: 'jams' },
-  { key: 'contact', href: '/contact', label: 'contact' },
-]
+/* Every nav item switches the index's tab (`/?tab=<key>`), on every page.
+   Each dedicated page is still linked from the foot of its own panel. */
+const navItems = NAV_KEYS.map((key) => ({ key, href: tabHref(key, { jump: true }), label: NAV_LABELS[key] }))
 
 export function SiteHeader({ active, wide = false }: { active?: NavKey; wide?: boolean }) {
   return (
@@ -33,37 +30,25 @@ export function SiteHeader({ active, wide = false }: { active?: NavKey; wide?: b
   )
 }
 
-export function SiteFooter({ wide = false }: { wide?: boolean }) {
-  const updated = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
-
-  return (
-    <footer className="footer">
-      <div className={`sitewrap${wide ? ' sitewrap--wide' : ''} footer-inner`}>
-        <span>Last updated {updated}</span>
-        <span>
-          <Link href="/universe">the old 3D version ↗</Link>
-        </span>
-      </div>
-    </footer>
-  )
-}
-
 export function Shell({
   children,
   active,
   wide = false,
+  scenery = false,
 }: {
   children: React.ReactNode
   active?: NavKey
   wide?: boolean
+  scenery?: boolean
 }) {
   return (
-    <div className="page">
+    <div className={`page${scenery ? ' page--scenery' : ''}`}>
       <SiteHeader active={active} wide={wide} />
       <main className="page-body">
+        {scenery && <SkyScenery />}
         <div className={`sitewrap${wide ? ' sitewrap--wide' : ''}`}>{children}</div>
       </main>
-      <SiteFooter wide={wide} />
+      {scenery && <MeadowScenery />}
     </div>
   )
 }

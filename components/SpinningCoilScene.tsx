@@ -12,7 +12,7 @@ const dotKeyToPath: Partial<Record<DotInfoKey, string>> = {
   experience: '/experience',
   sideQuests: '/side-quests',
   contact: '/contact',
-  growthJams: '/growth-jams',
+  growthJams: '/growth-playbooks',
 }
 
 const pathToDotKey: Record<string, DotInfoKey> = Object.fromEntries(
