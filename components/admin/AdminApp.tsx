@@ -64,6 +64,17 @@ export function AdminApp() {
   const cleaned = useMemo(() => (content ? cleanAll(content) : null), [content])
   const dirty = cleaned !== null && JSON.stringify(cleaned) !== saved
 
+  // content on this computer that isn't live yet (e.g. edited outside the admin)
+  const [pending, setPending] = useState(false)
+  const checkPending = useCallback(async () => {
+    const res = await fetch('/api/admin/publish', { cache: 'no-store' }).catch(() => null)
+    const data = res?.ok ? await res.json().catch(() => null) : null
+    setPending(Boolean(data?.pending))
+  }, [])
+  useEffect(() => {
+    checkPending()
+  }, [checkPending])
+
   const publish = useCallback(async (sections: string[]) => {
     setStatus({ kind: 'publishing' })
     try {
@@ -74,6 +85,7 @@ export function AdminApp() {
       })
       const result = await pub.json().catch(() => ({}))
       if (pub.ok && result.ok) {
+        setPending(false)
         setStatus({ kind: 'published', at: new Date(), commit: result.commit, deploymentsUrl: result.deploymentsUrl })
       } else {
         setStatus({ kind: 'error', message: result.error ?? `Saved, but publishing failed (${pub.status}).`, retry: sections })
@@ -175,10 +187,15 @@ export function AdminApp() {
           <span className="adm-badge">admin · localhost</span>
         </div>
         <div className="adm-actions">
-          <StatusText status={status} dirty={dirty} />
+          {pending && !dirty && (status.kind === 'idle' || status.kind === 'saved') ? <PendingText /> : <StatusText status={status} dirty={dirty} />}
           {dirty && (
             <button type="button" className="adm-btn adm-btn--quiet" onClick={discard}>
               Discard
+            </button>
+          )}
+          {pending && !dirty && status.kind !== 'publishing' && !(status.kind === 'error' && status.retry) && (
+            <button type="button" className="adm-btn adm-btn--quiet" onClick={() => publish([])} title="Content on this computer that isn't on the live site yet">
+              Publish
             </button>
           )}
           {status.kind === 'error' && status.retry && !dirty && (
@@ -265,6 +282,10 @@ function StatusText({ status, dirty }: { status: Status; dirty: boolean }) {
       </span>
     )
   return <span className="adm-status">All saved</span>
+}
+
+function PendingText() {
+  return <span className="adm-status adm-status--dirty">Not live yet</span>
 }
 
 /* ---------- Field editors ---------- */

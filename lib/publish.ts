@@ -27,6 +27,20 @@ export type PublishResult =
 
 const git = (...args: string[]) => run('git', args, { cwd: ROOT, timeout: 60_000, maxBuffer: 4 * 1024 * 1024 })
 
+/** Is there anything on this computer that isn't live yet? Content changed
+    but not committed, or commits not yet on the production branch (as far
+    as this clone last saw it). */
+export async function publishPending(): Promise<boolean> {
+  try {
+    const dirty = (await git('status', '--porcelain', '--', ...CONTENT_PATHS)).stdout.trim() !== ''
+    if (dirty) return true
+    const ahead = (await git('rev-list', '--count', `origin/${PUBLISH_BRANCHES[0]}..HEAD`)).stdout.trim()
+    return Number(ahead) > 0
+  } catch {
+    return false
+  }
+}
+
 // one publish at a time: two quick saves must not interleave their git calls
 let queue: Promise<unknown> = Promise.resolve()
 

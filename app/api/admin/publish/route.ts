@@ -1,7 +1,13 @@
 import { adminRequestAllowed, notFound } from '@/lib/admin'
-import { publishContent } from '@/lib/publish'
+import { publishContent, publishPending } from '@/lib/publish'
 
 export const dynamic = 'force-dynamic'
+
+/* GET → { pending } : is there content here that isn't live yet? */
+export async function GET(req: Request) {
+  if (!adminRequestAllowed(req)) return notFound()
+  return Response.json({ pending: await publishPending() })
+}
 
 /* POST { sections: string[] } → PublishResult (see lib/publish.ts).
    Called by the admin right after a successful save. Same guard as the save
