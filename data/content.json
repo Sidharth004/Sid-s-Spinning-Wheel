@@ -518,6 +518,14 @@
           }
         ]
       }
+    },
+    {
+      "id": "9",
+      "title": "Offer Sprint",
+      "description": "Test several offers on real buyers at once, through LinkedIn ads, cold emails and your own posts, and see which one they actually want. Claude writes the offers, ads and emails, makes a sign-up page for each, and scores every offer daily. The demo walks through a full sprint with simulated buyers.",
+      "image": "/uploads/offer-sprint.webp",
+      "ctaText": "Try the demo",
+      "ctaLink": "https://offer-sprint-demo.vercel.app/"
     }
   ],
   "growthPlaybooks": [
